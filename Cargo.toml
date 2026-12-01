@@ -1,0 +1,52 @@
+[package]
+name = "api-template-rust"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+publish = false
+
+[lib]
+name = "api"
+
+[[bin]]
+name = "api"
+path = "src/main.rs"
+
+[dependencies]
+axum = "0.8"
+farthershore-backend = { version = "=0.1.1", features = ["axum"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.8.6", default-features = false, features = ["runtime-tokio", "postgres", "tls-rustls-ring-webpki"] }
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "time"] }
+tower-http = { version = "0.6", features = ["trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+[dev-dependencies]
+farthershore-backend = { version = "=0.1.1", features = ["axum", "testing"] }
+reqwest = { version = "0.13", default-features = false }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+
+# The service logs through `tracing`, returns errors and never panics on
+# input.
+[lints.clippy]
+cognitive_complexity = "deny"
+dbg_macro = "deny"
+exit = "deny"
+expect_used = "deny"
+panic = "deny"
+print_stderr = "deny"
+print_stdout = "deny"
+todo = "deny"
+too_many_lines = "deny"
+unimplemented = "deny"
+unwrap_used = "deny"
+
+[profile.release]
+lto = "thin"
+strip = true

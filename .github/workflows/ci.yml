@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Weekly, so a new advisory or a dependency release that breaks the build
+    # is noticed even when nothing here has changed.
+    - cron: "41 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Format, lint and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CARGO_TERM_COLOR: always
+      RUSTFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      # Pinned to the version the Dockerfile builds with: a new compiler
+      # brings new lints, and this job should only change when this file does.
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.100.0 --profile minimal --component rustfmt --component clippy
+          rustup default 1.100.0
+      - name: Check formatting
+        run: cargo fmt --check
+      - name: Lint
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --locked
+
+  dependencies:
+    name: Check dependencies for advisories and licences
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          tool-version: "0.22.2"
+          command: check advisories licenses sources
+
+  image:
+    name: Build and run the container image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build
+        run: docker build --tag api-template-rust .
+      - name: Check the image runs as a non-root user
+        run: |
+          set -euo pipefail
+          IMAGE_USER="$(docker image inspect api-template-rust --format '{{.Config.User}}')"
+          case "$IMAGE_USER" in
+            ""|0|root|0:*|root:*) echo "::error::the image runs as root (user '${IMAGE_USER}')"; exit 1 ;;
+          esac
+          echo "The image runs as user ${IMAGE_USER}."
+      # A placeholder key and an unreachable API: the service must still come
+      # up, answer its probes truthfully, refuse unsigned traffic, and stop
+      # cleanly.
+      - name: Start it and check its probes
+        run: |
+          set -euo pipefail
+          docker run --detach --name api --publish 3000:3000 \
+            --env FS_SECRET_KEY=fsrt_test_placeholder \
+            --env FS_CORE_URL=http://127.0.0.1:9 \
+            api-template-rust
+          status() { curl --silent --output /dev/null --write-out '%{http_code}' "$@"; }
+          for attempt in $(seq 1 30); do
+            [ "$(status localhost:3000/healthz || true)" = "200" ] && break
+            sleep 1
+          done
+          test "$(status localhost:3000/healthz)" = "200"
+          test "$(status localhost:3000/readyz)" = "503"
+          test "$(status --request POST localhost:3000/v1/example)" = "401"
+          docker stop --time 30 api
+          EXIT_CODE="$(docker inspect api --format '{{.State.ExitCode}}')"
+          docker logs api
+          if [ "$EXIT_CODE" != "0" ]; then
+            echo "::error::the service exited with ${EXIT_CODE} on SIGTERM"
+            exit 1
+          fi
