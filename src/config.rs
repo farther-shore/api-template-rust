@@ -4,6 +4,12 @@ use std::collections::HashMap;
 use std::fmt;
 use std::time::Duration;
 
+use farthershore_backend::SECRET_KEY_ENV;
+
+/// The Farther Shore API base URL, for a deployment that is not served by
+/// the production API. Unset means production.
+const API_URL_ENV: &str = "FS_CORE_URL";
+
 /// Everything the service reads from its environment, validated once at
 /// startup.
 #[derive(Clone)]
@@ -12,6 +18,8 @@ pub struct Config {
     pub port: u16,
     /// The business's secret key.
     pub secret_key: String,
+    /// The Farther Shore API base URL; `None` means the production API.
+    pub api_url: Option<String>,
     /// The name this process reports, such as a pod name.
     pub instance_id: Option<String>,
     /// How logs are written.
@@ -84,8 +92,8 @@ impl Config {
         };
         let mut problems = Vec::new();
 
-        let secret_key = get("FS_SECRET_KEY").unwrap_or_else(|| {
-            problems.push("FS_SECRET_KEY is required".to_owned());
+        let secret_key = get(SECRET_KEY_ENV).unwrap_or_else(|| {
+            problems.push(format!("{SECRET_KEY_ENV} is required"));
             String::new()
         });
         let port = match get("PORT").map(|port| port.parse::<u16>()) {
@@ -121,6 +129,7 @@ impl Config {
         Ok(Self {
             port,
             secret_key,
+            api_url: get(API_URL_ENV),
             // Container platforms set HOSTNAME to the pod or container name.
             instance_id: get("HOSTNAME"),
             log_format,
@@ -161,6 +170,7 @@ impl fmt::Debug for Config {
         f.debug_struct("Config")
             .field("port", &self.port)
             .field("secret_key", &"<redacted>")
+            .field("api_url", &self.api_url)
             .field("instance_id", &self.instance_id)
             .field("log_format", &self.log_format)
             .field("log_filter", &self.log_filter)

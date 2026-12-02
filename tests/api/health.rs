@@ -46,7 +46,11 @@ async fn the_server_stops_cleanly() {
 #[tokio::test]
 async fn the_loader_makes_the_service_ready_once_the_platform_answers() {
     let app = spawn_app().await;
-    app.platform.fail_next(PlatformCall::Configuration, 1, 503);
+    app.platform.fail_next(
+        PlatformCall::Configuration,
+        1,
+        farthershore_backend::StatusCode::SERVICE_UNAVAILABLE,
+    );
     let loading = tokio::spawn(api::startup::load_configuration(app.fs.clone()));
 
     tokio::time::timeout(std::time::Duration::from_secs(10), loading)
@@ -74,14 +78,14 @@ async fn shutdown_waits_for_usage_still_being_delivered() {
     let app = spawn_app().await;
     let headers = app
         .platform
-        .request("GET", "/late")
+        .request(farthershore_backend::Method::GET, "/late")
         .member("org_1", "mem_1", &[])
         .sign();
     // Usage reported after a response started, still on its way at SIGTERM.
     let verified = app
         .fs
         .verify_request(farthershore_backend::IncomingRequest {
-            method: "GET",
+            method: farthershore_backend::Method::GET,
             path: "/late",
             raw_query: "",
             headers: &headers,

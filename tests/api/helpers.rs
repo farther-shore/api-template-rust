@@ -3,7 +3,7 @@ use std::time::Duration;
 use api::config::{Config, DatabaseUrls, LogFormat};
 use api::startup::Application;
 use farthershore_backend::testing::{Platform, SECRET_KEY};
-use farthershore_backend::Client;
+use farthershore_backend::{Client, Method};
 use tokio::sync::oneshot;
 use tokio::task::JoinHandle;
 
@@ -23,6 +23,7 @@ pub async fn spawn_app() -> TestApp {
     let config = Config {
         port: 0,
         secret_key: SECRET_KEY.to_owned(),
+        api_url: None,
         instance_id: None,
         log_format: LogFormat::Pretty,
         log_filter: "info".to_owned(),
@@ -57,7 +58,11 @@ impl TestApp {
             farthershore_backend::testing::SignedRequest,
         ) -> farthershore_backend::testing::SignedRequest,
     ) -> reqwest::Response {
-        let signed = sign(self.platform.request("POST", path).body(body.as_bytes()));
+        let signed = sign(
+            self.platform
+                .request(Method::POST, path)
+                .body(body.as_bytes()),
+        );
         let mut request = self
             .http
             .post(format!("{}{path}", self.url))

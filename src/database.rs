@@ -131,7 +131,7 @@ mod tests {
 
     async fn label(preview: Option<(&str, &str, Option<&str>)>) -> Environment {
         let platform = Platform::new();
-        let mut request = platform.request("GET", "/");
+        let mut request = platform.request(farthershore_backend::Method::GET, "/");
         if let Some((id, slug, branch)) = preview {
             platform.add_preview(id, slug, branch);
             request = request.environment(id);
@@ -139,7 +139,7 @@ mod tests {
         let verified = platform
             .client()
             .verify_request(farthershore_backend::IncomingRequest {
-                method: "GET",
+                method: farthershore_backend::Method::GET,
                 path: "/",
                 raw_query: "",
                 headers: &request.sign(),

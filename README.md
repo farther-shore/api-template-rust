@@ -190,6 +190,11 @@ Logs are one JSON object per line on standard error.
 Copy `.env.example` for local development. The service reads its environment
 only; load the file with your shell or your process manager.
 
+`src/config.rs` is the one module that reads these variables. It passes the
+SDK's options in code, in `farther_shore` in `src/startup.rs`: the SDK
+itself reads nothing from the environment when it is given the secret key,
+so `FS_CORE_URL` reaches it only as `ClientBuilder::api_url`.
+
 ## One database per environment
 
 One process with one secret key whose scope is `all` serves production and

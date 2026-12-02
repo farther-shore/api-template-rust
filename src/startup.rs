@@ -31,6 +31,9 @@ pub fn farther_shore(config: &Config) -> Result<Client, farthershore_backend::Er
     //     builder = builder.environments([Production]);
     //     builder = builder.environments([Preview("pr-42".into()), Preview("pr-43".into())]);
     //     builder = builder.environments([AllPreviews]);
+    if let Some(api_url) = &config.api_url {
+        builder = builder.api_url(api_url.clone());
+    }
     if let Some(instance_id) = &config.instance_id {
         builder = builder.instance_id(instance_id.clone());
     }

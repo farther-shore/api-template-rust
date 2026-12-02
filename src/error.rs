@@ -5,10 +5,15 @@ use axum::extract::rejection::BytesRejection;
 use axum::extract::{FromRequest, Request};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
+use farthershore_backend::ErrorCode;
 use serde_json::json;
 
 use crate::database::DatabaseError;
 use crate::domain::InvalidGreeting;
+
+/// This API's own error codes, beside the SDK's [`ErrorCode`]s.
+const INVALID_BODY: &str = "invalid_body";
+const INVALID_MESSAGE: &str = "invalid_message";
 
 /// The one error type handlers return. Each variant knows its status and its
 /// stable `error` code; anything unexpected becomes a 500 whose cause is
@@ -49,17 +54,25 @@ impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
         let (status, code, message) = match &self {
             Self::Refused(refused) => return refused.clone().into_response(),
-            Self::Usage(_) | Self::Database(_) | Self::Query(_) => {
-                (StatusCode::INTERNAL_SERVER_ERROR, "internal_error", None)
-            }
-            Self::Body(rejection) if rejection.status() == StatusCode::PAYLOAD_TOO_LARGE => {
-                (StatusCode::PAYLOAD_TOO_LARGE, "body_too_large", None)
-            }
-            Self::Body(rejection) => (rejection.status(), "invalid_body", None),
-            Self::InvalidJson(_) => (StatusCode::BAD_REQUEST, "invalid_json", None),
+            Self::Usage(_) | Self::Database(_) | Self::Query(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                ErrorCode::InternalError.as_str(),
+                None,
+            ),
+            Self::Body(rejection) if rejection.status() == StatusCode::PAYLOAD_TOO_LARGE => (
+                StatusCode::PAYLOAD_TOO_LARGE,
+                ErrorCode::BodyTooLarge.as_str(),
+                None,
+            ),
+            Self::Body(rejection) => (rejection.status(), INVALID_BODY, None),
+            Self::InvalidJson(_) => (
+                StatusCode::BAD_REQUEST,
+                ErrorCode::InvalidJson.as_str(),
+                None,
+            ),
             Self::InvalidGreeting(reason) => (
                 StatusCode::UNPROCESSABLE_ENTITY,
-                "invalid_message",
+                INVALID_MESSAGE,
                 Some(reason.to_string()),
             ),
         };

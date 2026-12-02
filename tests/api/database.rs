@@ -53,7 +53,9 @@ impl Service {
 
     /// The same organization asks for the same resource in an environment.
     async fn database_seen_in(&self, environment: Option<&str>) -> (u16, String) {
-        let mut request = self.platform.request("GET", "/v1/projects");
+        let mut request = self
+            .platform
+            .request(farthershore_backend::Method::GET, "/v1/projects");
         if let Some(id) = environment {
             request = request.environment(id);
         }
