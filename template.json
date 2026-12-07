@@ -1,0 +1,107 @@
+{
+  "name": "api-template-rust",
+  "version": "0.3.0",
+  "service": {
+    "defaultName": "api",
+    "rename": [
+      {
+        "path": "Cargo.toml",
+        "match": "name = \"api-template-rust\"",
+        "replace": "name = \"{{name}}\""
+      },
+      {
+        "path": "Cargo.lock",
+        "match": "name = \"api-template-rust\"",
+        "replace": "name = \"{{name}}\""
+      },
+      {
+        "path": "Cargo.toml",
+        "match": "[lib]\nname = \"api\"",
+        "replace": "[lib]\nname = \"{{name_snake}}\""
+      },
+      {
+        "path": "Cargo.toml",
+        "match": "[[bin]]\nname = \"api\"",
+        "replace": "[[bin]]\nname = \"{{name}}\""
+      },
+      {
+        "glob": "**/*.rs",
+        "match": "api::",
+        "replace": "{{name_snake}}::"
+      },
+      {
+        "path": "README.md",
+        "match": "api::",
+        "replace": "{{name_snake}}::"
+      },
+      {
+        "path": "src/telemetry.rs",
+        "match": "info,api=debug",
+        "replace": "info,{{name_snake}}=debug"
+      },
+      {
+        "path": "Dockerfile",
+        "match": "--bin api",
+        "replace": "--bin {{name}}"
+      },
+      {
+        "path": "Dockerfile",
+        "match": "/app/target/release/api ",
+        "replace": "/app/target/release/{{name}} "
+      },
+      {
+        "path": "README.md",
+        "match": "- name: api\n",
+        "replace": "- name: {{name}}\n"
+      }
+    ],
+    "reservedForm": "name_snake",
+    "reservedNames": [
+      "alloc",
+      "aux",
+      "axum",
+      "build",
+      "com1",
+      "com2",
+      "com3",
+      "com4",
+      "com5",
+      "com6",
+      "com7",
+      "com8",
+      "com9",
+      "con",
+      "core",
+      "deps",
+      "examples",
+      "farthershore-backend",
+      "farthershore_backend",
+      "incremental",
+      "lpt1",
+      "lpt2",
+      "lpt3",
+      "lpt4",
+      "lpt5",
+      "lpt6",
+      "lpt7",
+      "lpt8",
+      "lpt9",
+      "nul",
+      "prn",
+      "proc_macro",
+      "reqwest",
+      "serde",
+      "serde_json",
+      "sqlx",
+      "std",
+      "test",
+      "thiserror",
+      "tokio",
+      "tower-http",
+      "tower_http",
+      "tracing",
+      "tracing-subscriber",
+      "tracing_subscriber"
+    ]
+  }
+}

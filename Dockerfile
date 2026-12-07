@@ -19,6 +19,6 @@ RUN cargo build --release --locked --bin api
 
 # No shell, no package manager, and a non-root user (uid 65532).
 FROM gcr.io/distroless/cc-debian13:nonroot
-COPY --from=builder /app/target/release/api /api
+COPY --from=builder /app/target/release/api /app/server
 EXPOSE 3000
-ENTRYPOINT ["/api"]
+ENTRYPOINT ["/app/server"]
