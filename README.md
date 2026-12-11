@@ -1,5 +1,7 @@
 # Farther Shore API template for Rust
 
+> **⚠️ Currently broken — not suitable for production use yet.**
+
 A starter backend for a [Farther Shore](https://farthershore.com) business,
 written in Rust with [axum](https://docs.rs/axum) and the
 [Farther Shore backend SDK](https://github.com/farther-shore/backend-rust).

@@ -19,7 +19,7 @@ checksum = "57b212daf2e827b1ccdd778b7eb48ba433e58cb0e4f27b43cd6b7a608425a014"
 
 [[package]]
 name = "api-template-rust"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "axum",
  "farthershore-backend",
@@ -494,9 +494,9 @@ dependencies = [
 
 [[package]]
 name = "farthershore-backend"
-version = "0.2.1"
+version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4b5a088b32c43c1b78cf77ec8614ca2529e9e02c84e05cae3c9fc6683948b11a"
+checksum = "0897552961a4e14170a14afd94414ceef7aa42c30e3c4eae6450ceac380d17fd"
 dependencies = [
  "arc-swap",
  "axum",
